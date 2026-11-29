@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FindIT QR – scan it, find it</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050507;--card:#0f0f14;--tx:#f5f5f7;--mu:#8e8e9f;--br:#ffffff1f;--ac:#c6ff3d;--hi:#c6ff3d;--hit:#14141a;--pk:#ff5fa2;--bad:#e11d48;--ok:#16a34a;--glow:#c6ff3d26;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0a0f;--card:#14141c;--tx:#f3f3f7;--mu:#8e8e9f;--br:#ffffff1f;--ac:#c6ff3d;--glow:#c6ff3d26;--bad:#fb7185;--ok:#4ade80}}
+:root[data-theme="dark"]{--bg:#0a0a0f;--card:#14141c;--tx:#f3f3f7;--mu:#8e8e9f;--br:#ffffff1f;--ac:#c6ff3d;--glow:#c6ff3d26;--bad:#fb7185;--ok:#4ade80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.blob{position:fixed;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);top:-120px;right:-120px;pointer-events:none;z-index:0}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;align-items:center;gap:10px;padding:14px 18px;background:#050507b3;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);flex-wrap:wrap}
+body{transition:background .15s linear}
+.brand{font-weight:700;font-size:20px;letter-spacing:-.03em;cursor:pointer;display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--hi);box-shadow:0 0 0 4px var(--glow)}
+nav{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+main{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:10px 18px 70px}
+h1{font-size:clamp(40px,9vw,84px);line-height:.98;letter-spacing:-.045em;margin:.15em 0 .25em;font-weight:700}
+h1 em{font-style:normal;background:var(--hi);color:#14141a;padding:0 .12em;border-radius:.18em;display:inline-block;transform:rotate(-2deg)}
+h2{font-size:22px;letter-spacing:-.02em;margin:0 0 10px}
+p{margin:.4em 0}.mu{color:var(--mu)}
+.card{background:var(--card);border:1px solid var(--br);border-radius:24px;padding:20px;margin-bottom:14px}
+.grid{display:grid;gap:14px}.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr))}
+button{font:inherit;font-weight:600;border:1px solid var(--br);background:transparent;color:var(--tx);padding:10px 16px;border-radius:99px;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.96)}
+button.pri{background:var(--hi);color:#14141a;border-color:var(--hi)}
+button.bad{color:var(--bad)}
+input,select{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--br);border-radius:14px;background:transparent;color:var(--tx);margin:4px 0 12px}
+select option{color:#111}
+input[type=color]{padding:2px;height:44px}
+input[type=range]{padding:0;border:0}
+label{font-size:12px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;border:1px solid var(--br)}
+.pill.lost{background:var(--bad);border-color:var(--bad);color:#fff}
+.pill.ok{color:var(--ok)}
+.marq{overflow:hidden;white-space:nowrap;margin:22px -18px;padding:12px 0;background:var(--tx);color:var(--bg);font-weight:700;font-size:20px;transform:rotate(-1.2deg)}
+.marq span{display:inline-block;animation:mv 22s linear infinite;padding-left:100%}
+@keyframes mv{to{transform:translateX(-100%)}}
+.num{font-size:44px;font-weight:700;letter-spacing:-.05em;color:var(--ac);line-height:1}
+.item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--br);border-radius:18px;margin-bottom:8px;cursor:pointer}
+.item.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow)}
+.item b{display:block}
+.thumb{width:44px;height:44px;border-radius:12px;background:var(--glow) center/cover;display:grid;place-items:center;font-size:22px;flex:none}
+.qrbox{display:grid;place-items:center;margin:12px 0}
+.qrbox svg{width:100%;max-width:300px;height:auto;box-shadow:0 12px 40px #0004}
+.scan{padding:10px 14px;margin-bottom:8px;border:1px dashed var(--br);border-radius:14px;font-size:14px}
+.msg{font-size:14px;margin:6px 0}
+.note{font-size:13px;color:var(--mu);padding:10px 14px;border-radius:14px;border:1px dashed var(--br)}
+a{color:var(--ac)}
+label,.pill,.chip{font-family:"JetBrains Mono",ui-monospace,monospace}
+.steps{display:grid;margin:10px 0 20px}.steps .card{background:none;border:0;border-top:1px solid var(--br);border-radius:0;display:grid;grid-template-columns:76px 1fr;column-gap:10px;padding:22px 0;margin:0;transform:none!important;box-shadow:none!important}.steps .num{grid-row:span 2}.steps h2{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chip{border:1px solid var(--tx);border-radius:99px;padding:6px 14px;font-weight:700;font-size:14px}.chip.on{background:var(--hi);color:#14141a;border-color:var(--hi)}
+.rv{opacity:0;transform:translateY(46px) scale(.97);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.stat{min-height:72vh;display:grid;align-content:center;justify-items:start;padding:40px 0;position:relative}
+.stat::before{content:"";position:absolute;left:-20%;top:10%;width:90%;height:70%;background:radial-gradient(closest-side,#c6ff3d1a,transparent);filter:blur(30px);z-index:-1}
+.big{font-size:clamp(120px,38vw,280px);font-weight:700;letter-spacing:-.06em;line-height:.85;color:#c6ff3d}
+.stat h2{font-size:clamp(36px,9vw,70px);letter-spacing:-.045em;margin:12px 0 6px}
+.stat p{max-width:440px;font-size:18px}
+.show{padding:60px 0 20px}
+.hd{font-size:clamp(40px,10vw,84px);line-height:.98;letter-spacing:-.05em;margin:0 0 12px}
+.sw{text-align:center}.sw .qrbox{margin:0 0 10px}.sw .qrbox svg{box-shadow:0 14px 40px #0008}
+.cta{text-align:center;padding:100px 0 30px}
+.ghost{position:absolute;inset:0;display:grid;place-items:center;font-size:25vw;font-weight:700;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px #ffffff2e;transform:translateY(calc(var(--a)*-30px)) scale(calc(1 + var(--b)*.2));opacity:calc(1 - var(--b)*.7);pointer-events:none}
+.stage::after{content:"";position:absolute;left:50%;bottom:6%;width:85%;height:28%;transform:translateX(-50%);background:radial-gradient(closest-side,#c6ff3d33,transparent);filter:blur(22px);pointer-events:none}
+.sw{transition:transform .25s}
+@media (hover:hover) and (pointer:fine){.sw:hover{transform:translateY(-4px)}}
+.intro{--a:0;--s:0;--b:0;height:320vh;position:relative;margin:0 -18px}
+.stage{position:sticky;top:0;height:100vh;display:grid;place-items:center;perspective:1100px;overflow:hidden}
+.scene{position:relative;width:min(78vw,320px);height:min(78vw,320px);transform-style:preserve-3d;transform:rotateX(calc(14deg - var(--a)*10deg)) rotateY(calc(-18deg + var(--a)*18deg)) scale(calc(1 - var(--b)*.4));opacity:calc(1 - var(--b)*1.3)}
+.qrc{position:absolute;inset:0;background:#fff;border-radius:28px;padding:14px;box-shadow:0 30px 60px #0007,0 0 90px var(--glow);transform-style:preserve-3d}
+.qrc::before{content:"";position:absolute;inset:0;border-radius:28px;background:#cfcfdc;transform:translateZ(-18px)}
+.qrc svg{width:100%;height:100%;display:block}
+.beam{position:absolute;left:8px;right:8px;height:6px;border-radius:3px;background:#c6ff3d;box-shadow:0 0 24px 8px #c6ff3d;top:calc(var(--s)*100%);opacity:calc(var(--s)*(1 - var(--s))*4);transform:translateZ(30px)}
+.handw{position:absolute;left:50%;top:80%;width:66%;transform:translate3d(-50%,calc((1 - var(--a))*115%),90px) rotateX(calc(var(--s)*6deg));filter:drop-shadow(0 20px 30px #0008)}
+.handw svg{width:100%;display:block}
+.brand3d{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:var(--b);transform:perspective(900px) translateZ(calc(var(--b)*60px)) scale(calc(.5 + var(--b)*.5)) rotateX(calc((1 - var(--b))*60deg))}
+.brand3d h2{font-size:clamp(46px,14vw,100px);letter-spacing:-.04em;margin:0;color:#c6ff3d;text-shadow:1px 1px 0 #7a9a1f,2px 2px 0 #7a9a1f,3px 3px 0 #7a9a1f,4px 4px 0 #5d7717,5px 5px 0 #5d7717,6px 6px 0 #3f5210,8px 10px 20px #0009}
+.brand3d p{margin:6px 0 0;color:var(--mu);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:13px}
+.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:var(--mu);font-size:13px;letter-spacing:.2em;text-transform:uppercase;opacity:calc(1 - var(--a)*3);margin:0}
+html{-webkit-text-size-adjust:100%}
+button{min-height:44px}
+.bar{height:12px;border-radius:99px;background:var(--hi)}
+.ph{width:100%;max-width:240px;border-radius:18px;display:block;margin:8px 0}
+.tgl{font-size:13px;font-family:"JetBrains Mono",ui-monospace,monospace}
+.scene{width:min(78vw,34vh,420px);height:min(78vw,34vh,420px)}
+.stage{height:100vh;height:100dvh}
+@media (min-width:900px){main{max-width:1040px}}
+@media (prefers-reduced-motion:reduce){.marq span{animation:none}.rv{opacity:1;transform:none;transition:none}}
+@media (max-width:560px){nav{margin-left:0;flex:1 1 100%}nav button{padding:8px 14px;font-size:14px}header{padding:10px 12px}}
+</style>
+</head>
+<body>
+<canvas id="gl" style="position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:none;opacity:0"></canvas>
+<div class="blob"></div>
+<header><div class="brand" id="brand"><span class="dot"></span>FindIT QR</div><nav id="nav"></nav></header>
+<main id="app"></main>
+<footer style="text-align:center;padding:0 0 40px;position:relative;z-index:1"><button id="sp" style="font-size:13px;color:var(--mu)">seller portal</button></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var KEY='findit_qr_v1',db={users:{},session:null};
+try{var r=localStorage.getItem(KEY);if(r)db=JSON.parse(r)}catch(e){}
+if(!db||typeof db!=='object'||!db.users||typeof db.users!=='object')db={users:{},session:null};
+if(db.session&&(!db.sessAt||Date.now()-db.sessAt>864e5))db.session=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}}
+var TYPES={fan:'Mini fan',phone:'Phone',keys:'Keys',wallet:'Wallet',buds:'Earbuds',bottle:'Tumbler',other:'Other'};
+var PRESETS=['#111111','#ea580c','#e11d48','#3f6212','#0369a1','#a16207'];
+db.codes=db.codes||{};var view='home',sel=null,dl=null,sellerOK=false,pending='',LANG=db.lang==='tl'?'tl':'en';
+try{claude.use('downloads').then(function(d){dl=d}).catch(function(){})}catch(e){}
+var HEX=/^#[0-9a-fA-F]{6}$/,IMG=/^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/,fails={n:0,until:0};
+function ok(c,d){return HEX.test(c)?c:d}
+function okImg(v){return IMG.test(v||'')?v:''}
+function toHex(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}
+function pbk(pw,salt){return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:salt,iterations:150000,hash:'SHA-256'},k,256)}).then(toHex)}
+function mk(pw){var sl=crypto.getRandomValues(new Uint8Array(16));return pbk(pw,sl).then(function(h){return {salt:toHex(sl),pass:h}})}
+function chk(rec,pw){if(!rec.salt)return hash(pw).then(function(h){return h===rec.pass});return pbk(pw,new Uint8Array(rec.salt.match(/../g).map(function(x){return parseInt(x,16)}))).then(function(h){return h===rec.pass})}
+function lockMsg(){var t=Math.ceil((fails.until-Date.now())/1000);return t>0?'Too many attempts. Try again in '+t+' seconds.':''}
+function failMsg(){fails.n++;if(fails.n>=5){fails.n=0;fails.until=Date.now()+60000;return lockMsg()}return 'Wrong email or password.'}
+function hash(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')})}
+function me(){return db.session&&db.users[db.session]}
+function findItem(id){for(var e in db.users){var it=db.users[e].items.find(function(i){return i.id===id});if(it)return it}return null}
+function qrUrl(it){return location.href.split('#')[0]+'#found-'+it.id}
+function redeemUrl(c){return location.href.split('#')[0]+'#redeem-'+c}
+function fmt(t){return new Date(t).toLocaleString()}
+
+/* QR sticker: anime/background pic fills sticker, QR sits on a glass plate */
+var QID=0;function qrSvg(text,it,label){var cid='cp'+(++QID);it=Object.assign({},it,{img:okImg(it.img)});
+  var q=qrcode(0,'M');q.addData(text);q.make();
+  var n=q.getModuleCount(),c=10,Q=n*c,pd=22,P=Q+pd*2,F=it.img?58:16,W=P+F*2,H=W+(label?44:0);
+  var fg=ok(it.color,'#111111'),bg=ok(it.bg,'#ffffff'),st=['dots','round','square'].indexOf(it.style)>-1?it.style:'round',o='',ox=F+pd,op=it.plate==null?.92:it.plate;
+  function fin(r,k){return (r<7&&k<7)||(r<7&&k>=n-7)||(r>=n-7&&k<7)}
+  for(var r=0;r<n;r++)for(var k=0;k<n;k++){
+    if(!q.isDark(r,k)||fin(r,k))continue;var x=ox+k*c,y=ox+r*c;
+    if(st==='dots')o+='<circle cx="'+(x+5)+'" cy="'+(y+5)+'" r="4.3" fill="'+fg+'"/>';
+    else if(st==='round')o+='<rect x="'+x+'" y="'+y+'" width="10" height="10" rx="4" fill="'+fg+'"/>';
+    else o+='<rect x="'+x+'" y="'+y+'" width="10.4" height="10.4" fill="'+fg+'"/>';
+  }
+  [[0,0],[0,n-7],[n-7,0]].forEach(function(p){
+    var x=ox+p[1]*c,y=ox+p[0]*c,a=st==='square'?0:20,b=st==='square'?0:10;
+    o+='<rect x="'+(x+5)+'" y="'+(y+5)+'" width="60" height="60" rx="'+a+'" fill="none" stroke="'+fg+'" stroke-width="10"/><rect x="'+(x+20)+'" y="'+(y+20)+'" width="30" height="30" rx="'+b+'" fill="'+fg+'"/>';
+  });
+  var R=it.shape==='sq'?0:34,s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'"><defs><clipPath id="'+cid+'"><rect width="'+W+'" height="'+H+'" rx="'+R+'"/></clipPath></defs><g clip-path="url(#'+cid+')">';
+  s+=it.img?'<image href="'+it.img+'" width="'+W+'" height="'+H+'" preserveAspectRatio="xMidYMid slice"/>':'<rect width="'+W+'" height="'+H+'" fill="'+(label?fg:bg)+'" opacity="'+(label?.12:1)+'"/><rect width="'+W+'" height="'+H+'" fill="'+bg+'" opacity=".9"/>';
+  s+='<rect x="'+F+'" y="'+F+'" width="'+P+'" height="'+P+'" rx="26" fill="'+bg+'" opacity="'+op+'"/>'+o;
+  if(label)s+='<rect y="'+W+'" width="'+W+'" height="44" fill="'+(it.img?'#000':fg)+'" opacity="'+(it.img?.62:1)+'"/><text x="'+W/2+'" y="'+(W+28)+'" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="20" fill="#fff">'+esc(it.name)+' · '+esc(it.cap||'scan if found')+'</text>';
+  return s+'</g></svg>';
+}
+
+function go(v){if(v!=='seller')sellerOK=false;view=v;render()}
+function renderNav(){
+  var u=me(),h='<button data-g="home">how it works</button><button data-g="board">lost board</button>';
+  h+=u?'<button data-g="dash" class="pri">my items</button><button id="out">log out</button>':'<button data-g="auth" class="pri">sign in</button>';
+  h+='<button class="tgl" id="lg">'+(LANG==='tl'?'TL':'EN')+'</button>';$('#nav').innerHTML=h;$('#lg').onclick=function(){LANG=LANG==='tl'?'en':'tl';db.lang=LANG;save();render()};
+  $('#nav').querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){go(b.dataset.g)}});
+  var o=$('#out');if(o)o.onclick=function(){db.session=null;sellerOK=false;save();go('home')};
+}
+$('#brand').onclick=function(){go('home')};
+$('#sp').onclick=function(){go('seller')};
+function render(){render0();tl()}
+function render0(){
+  renderNav();
+  var m=location.hash.match(/^#found-(FIT-[A-Z0-9]{6})$/);
+  var rd=location.hash.match(/^#redeem-(FIT-[A-Z0-9]{6})$/);if(rd)return renderRedeem(rd[1]);
+  if(m)return renderFinder(m[1]);
+  if(view==='dash'&&!me())view='auth';
+  ({home:renderHome,auth:renderAuth,dash:renderDash,seller:renderSeller,board:renderBoard})[view]();if(view==='home'){introUpdate();reveal();glInit()}glUpdate();
+}
+window.addEventListener('hashchange',render);
+window.addEventListener('scroll',function(){introUpdate();glUpdate()},{passive:true});
+
+function statsHtml(){var S=[[0,'Batteries.','Just a sticker. Works with any phone camera.'],[1,'Scan.','That’s all a finder needs to do to reach you.'],[4,'Ways back.','Alerts, anonymous chat, rewards and campus drop-off points.']];
+  return S.map(function(s){return '<section class="stat rv"><div class="big"><span class="cnt" data-to="'+s[0]+'">0</span></div><h2>'+s[1]+'</h2><p class="mu">'+s[2]+'</p></section>'}).join('')}
+function showcase(){var V=[['Rounded','#111111','round','rr'],['Dots','#ea580c','dots','rr'],['Classic','#3f6212','square','sq']];
+  return '<section class="rv show"><h2 class="hd">One QR.<br>Your style.</h2><p class="mu" style="max-width:460px;font-size:18px">Pick your colors, dots and corners, or add your own background pic. We print it as a sticker for you.</p><div class="grid g3" style="margin-top:20px">'+V.map(function(v){var it={color:v[1],bg:'#ffffff',style:v[2],shape:v[3],plate:1,img:''};return '<div class="card sw"><div class="qrbox">'+qrSvg('FindIT QR '+v[0],it,false)+'</div><b>'+v[0]+'</b></div>'}).join('')+'</div></section>'}
+function cta(g){return '<section class="rv cta"><h1>Don’t lose it.<br><em>Scan it.</em></h1><button class="pri" data-g="'+g+'">get started →</button></section>'}
+function reveal(){var els=document.querySelectorAll('.rv');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;var e=en.target;e.classList.add('in');var c=e.querySelector('.cnt');if(c&&!c.dataset.d){c.dataset.d=1;var to=+c.dataset.to,t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1300);c.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}io.unobserve(e)})},{threshold:.3});els.forEach(function(e){io.observe(e)})}
+var AREAS=['Library','Canteen','Classroom','Gym','Guard house / gate','Restroom','Other'];
+function hotspot(){var L=db.lostLog||[],c={};L.forEach(function(x){c[x.area]=(c[x.area]||0)+1});var ks=Object.keys(c).sort(function(a,b){return c[b]-c[a]}),mx=ks.length?c[ks[0]]:1;return ks.length?ks.map(function(k){return '<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><span>'+esc(k)+'</span><b>'+c[k]+'</b></div><div class="bar" style="width:'+Math.max(4,Math.round(c[k]/mx*100))+'%"></div></div>'}).join(''):'<p class="mu">No reports yet. They will show up here.</p>'}
+function renderBoard(){var L=[];Object.keys(db.users).forEach(function(e){db.users[e].items.forEach(function(i){if(i.lost&&i.board)L.push(i)})});
+  $('#app').innerHTML='<h1 style="font-size:clamp(34px,7vw,56px)">campus <em>lost board</em></h1><p class="mu" style="max-width:520px">Items students reported missing. No names or numbers are shown. Think you found one? Tap it and tell the owner.</p>'+(L.map(function(i){var im=okImg(i.photo);return '<div class="item" style="cursor:default"><div class="thumb" style="'+(im?'background-image:url('+im+')':'')+'">'+(im?'':'<b style="font-size:18px">'+esc((TYPES[i.type]||'O').charAt(0))+'</b>')+'</div><div style="flex:1;min-width:0"><b>'+esc(i.name)+'</b><span class="mu" style="font-size:13px">'+esc(i.area||'Campus')+(i.lostAt?' · '+fmt(i.lostAt):'')+'</span>'+(i.desc?'<span class="mu" style="font-size:13px;display:block">'+esc(i.desc)+'</span>':'')+'</div><button class="pri" data-f="'+i.id+'">I found this</button></div>'}).join('')||'<div class="card"><p class="mu">Nothing on the board right now.</p></div>')+'<div class="card" style="margin-top:20px"><h2>where items go missing</h2>'+hotspot()+'</div>';
+  $('#app').querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){location.hash='found-'+b.dataset.f}})}
+var T={'how it works':'paano gumagana','lost board':'lost board','my items':'mga gamit ko','log out':'mag-log out','sign in':'mag-sign in','get started →':'magsimula →','buy a FindIT QR':'bumili ng FindIT QR','design your QR':'i-design ang QR mo','we print it':'ipi-print namin','track anytime':'i-track kahit kailan','add more':'dagdagan pa','Batteries.':'Walang baterya.','Scan.':'Isang scan.','Ways back.':'Paraan pabalik.','instant alerts':'agarang alerto','anonymous chat':'anonymous na chat','rewards':'reward','drop-off points':'drop-off points','lost mode':'lost mode','When it goes missing':'Kapag nawala','create account':'gumawa ng account','Name':'Pangalan','Password (8+)':'Password (8+)','redeem a sticker':'i-redeem ang sticker','Sticker code':'Code ng sticker','Item name':'Pangalan ng gamit','Type':'Uri','add to my account':'idagdag sa account ko','alerts':'mga alerto','need another QR?':'may iba ka pang QR na kailangan?','request another QR':'mag-request ng QR','download SVG':'i-download ang SVG','mark lost':'i-mark na nawala','mark found':'i-mark na nahanap','simulate scan':'subukan ang scan','remove':'alisin','location history':'kasaysayan ng location','chat with finder':'chat sa nakahanap','Where is it?':'Nasaan na ito?','upload pic':'mag-upload ng pic','upload item photo':'mag-upload ng litrato ng gamit','remove photo':'alisin ang litrato','send to seller for printing':'ipadala sa seller para i-print','cancel request':'bawiin ang request','Contact number (PH mobile)':'Contact number (PH mobile)','Message for the finder':'Mensahe para sa nakahanap','QR color':'Kulay ng QR','Plate color':'Kulay ng plate','Describe your item (shown to the finder)':'Ilarawan ang gamit (makikita ng nakahanap)','Item photo (shown to the finder)':'Litrato ng gamit (makikita ng nakahanap)','Where did you lose it?':'Saan mo ito nawala?','transfer':'ilipat','Transfer to another account (email)':'Ilipat sa ibang account (email)','share my location':'ibahagi ang location ko','send without location':'ipadala nang walang location','Or drop it off at':'O iwan ito sa','I left it here':'Iniwan ko ito rito','send':'ipadala','back to my items':'balik sa mga gamit ko','campus':'campus','where items go missing':'saan madalas mawala ang gamit','I found this':'Nahanap ko ito','turn on phone notifications':'i-on ang notification','save alert contacts':'i-save ang alert contacts','being printed now':'kasalukuyang pini-print','sent, waiting for the seller':'naipadala, hinihintay ang seller','printed, pick it up from the seller':'tapos na, kunin sa seller','Nothing on the board right now.':'Wala pang nakalista ngayon.','Buy a sticker from us. Scanning it opens this website and gives you access to your account.':'Bumili ng sticker sa amin. Pag na-scan, magbubukas ang website at magkakaroon ka ng access sa account.','Make an account and design your own custom QR for your gadget. Send it to us from the website.':'Gumawa ng account at i-design ang sarili mong QR para sa gamit mo. Ipadala ito sa amin sa website.','We print your design as a sticker right away. Stick it on your gadget and you’re set.':'Ipi-print namin agad ang design mo bilang sticker. Idikit sa gamit mo at tapos na.','Open your account any time. If your item goes missing, whoever scans the QR shares its location, and you see it in your account.':'Buksan ang account mo anumang oras. Kapag nawala ang gamit, ang mag-scan ng QR ay magbabahagi ng location at makikita mo ito sa account mo.','Got another gadget? Request another QR from your account.':'May iba ka pang gamit? Mag-request ng isa pang QR sa account mo.','Just a sticker. Works with any phone camera.':'Sticker lang. Gumagana sa kahit anong camera ng phone.','That’s all a finder needs to do to reach you.':'Iyon lang ang kailangang gawin ng nakahanap para maabot ka.','Alerts, anonymous chat, rewards and campus drop-off points.':'Alerto, anonymous chat, reward at campus drop-off points.'};
+function tl(){document.documentElement.lang=LANG==='tl'?'fil':'en';if(LANG!=='tl')return;['#nav','#app'].forEach(function(sel){var root=$(sel);if(!root)return;var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,l=[];while((n=w.nextNode()))l.push(n);l.forEach(function(x){var k=x.nodeValue.trim();if(T[k])x.nodeValue=x.nodeValue.replace(k,T[k])})})}
+var GL=null;
+function glInit(){
+  if(GL||!window.THREE||!$('#gl'))return;
+  var R=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+  var S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,.1,100);C.position.set(0,0,9);
+  S.add(new THREE.AmbientLight(0xffffff,.55));
+  var L1=new THREE.PointLight(0xc6ff3d,2.4,40);L1.position.set(-4,3,5);S.add(L1);
+  var L2=new THREE.PointLight(0xff5a1f,2.2,40);L2.position.set(5,-2,4);S.add(L2);
+  var G=new THREE.Group(),pv=new THREE.Group(),i,N=11;S.add(G);G.add(pv);pv.position.set(0,5.4,0);
+  var lm=new THREE.MeshStandardMaterial({color:0xdcdcec,metalness:.8,roughness:.3}),lg=new THREE.TorusGeometry(.26,.07,10,22);
+  for(i=0;i<N;i++){var m=new THREE.Mesh(lg,lm);m.scale.y=1.45;m.position.y=-i*.55-.3;m.rotation.y=i%2?Math.PI/2:0;pv.add(m)}
+  var cv=document.createElement('canvas');cv.width=cv.height=512;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,512);
+  var q=qrcode(0,'M');q.addData('FindIT QR');q.make();var n=q.getModuleCount(),cs=360/n;x.fillStyle='#14141a';
+  for(var r=0;r<n;r++)for(var c2=0;c2<n;c2++)if(q.isDark(r,c2))x.fillRect(76+c2*cs,40+r*cs,cs+.5,cs+.5);
+  x.font='700 46px sans-serif';x.textAlign='center';x.fillText('FindIT QR',256,470);
+  var fm=new THREE.MeshStandardMaterial({map:new THREE.CanvasTexture(cv),roughness:.35,metalness:.1}),sm=new THREE.MeshStandardMaterial({color:0x14141a,roughness:.5,metalness:.4});
+  var tag=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.2,.14),[sm,sm,sm,sm,fm,fm]);tag.position.y=-N*.55-1.15;pv.add(tag);
+  var cg=new THREE.BoxGeometry(.3,.3,.3),cm=new THREE.MeshStandardMaterial({color:0x22222e,metalness:.6,roughness:.4}),cubes=[];
+  for(i=0;i<50;i++){var b=new THREE.Mesh(cg,cm);b.position.set((Math.random()-.5)*14,(Math.random()-.5)*16,-Math.random()*5);b.userData={r:Math.random()*2+.5,p:Math.random()*6};G.add(b);cubes.push(b)}
+  function size(){var w=innerWidth,h=innerHeight,a=w/h;R.setSize(w,h,false);C.aspect=a;C.updateProjectionMatrix();var hw=Math.tan(20*Math.PI/180)*9*a;G.scale.setScalar(Math.min(1,hw/2.4));G.position.x=a>1.2?Math.min(2.6,hw*.45):0}
+  GL={t:0,on:false};size();addEventListener('resize',size);
+  (function loop(ms){requestAnimationFrame(loop);if(!GL.on)return;var tm=ms/1000;pv.rotation.z=Math.sin(tm*1.2)*.12;pv.rotation.y=GL.t*Math.PI*6;tag.rotation.y=Math.sin(tm*.8)*.3;G.position.y=-GL.t*3;cubes.forEach(function(c){c.rotation.x+=.004*c.userData.r;c.rotation.y+=.006*c.userData.r;c.position.y+=Math.sin(tm+c.userData.p)*.002});R.render(S,C)})(0);
+}
+function glUpdate(){
+  var cv=$('#gl');if(!cv)return;var home=view==='home'&&!location.hash;cv.style.display=home?'block':'none';if(GL)GL.on=home;
+  if(!home){document.body.style.background='';return}
+  var intro=$('#intro'),ih=intro?intro.offsetHeight:0,sy=window.scrollY,mx=Math.max(1,document.documentElement.scrollHeight-innerHeight),t=sy/mx;
+  cv.style.opacity=Math.max(0,Math.min(1,(sy-ih*.55)/(ih*.25)));if(GL)GL.t=t;
+  var st=[[0,[8,8,8]],[.3,[20,24,8]],[.55,[34,14,6]],[.8,[10,10,10]],[1,[8,8,8]]],i=0;while(i<st.length-2&&t>st[i+1][0])i++;
+  var a=st[i],b=st[i+1],u=Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0]))),c=a[1].map(function(v,j){return Math.round(v+(b[1][j]-v)*u)});
+  document.body.style.background='rgb('+c.join(',')+')';
+}
+function introHtml(){var it={color:'#14141a',bg:'#ffffff',style:'round',shape:'rr',plate:1,img:''};
+  return '<section class="intro" id="intro"><div class="stage"><div class="ghost">FINDIT</div><div class="scene"><div class="qrc">'+qrSvg('FindIT QR',it,false)+'<div class="beam"></div></div><div class="handw"><svg viewBox="0 0 220 340"><defs><linearGradient id="sc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a45"/><stop offset="1" stop-color="#0d0d18"/></linearGradient></defs><rect x="45" y="10" width="130" height="260" rx="24" fill="#16161f" stroke="#3a3a4a" stroke-width="3"/><rect x="53" y="22" width="114" height="236" rx="16" fill="url(#sc)"/><rect x="93" y="14" width="34" height="6" rx="3" fill="#333"/><path d="M72 80v-16h16M148 80v-16h-16M72 200v16h16M148 200v16h-16" stroke="#c6ff3d" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="40" y="240" width="140" height="110" rx="50" fill="#f1b98f"/><rect x="22" y="170" width="34" height="100" rx="17" fill="#f1b98f" stroke="#d99a6c" stroke-width="2" transform="rotate(-12 40 220)"/><rect x="166" y="150" width="36" height="30" rx="15" fill="#f1b98f" stroke="#d99a6c" stroke-width="2"/><rect x="166" y="188" width="36" height="30" rx="15" fill="#f1b98f" stroke="#d99a6c" stroke-width="2"/><rect x="166" y="226" width="36" height="30" rx="15" fill="#f1b98f" stroke="#d99a6c" stroke-width="2"/></svg></div></div><div class="brand3d"><div><h2>FindIT QR</h2><p>scan it, find it</p></div></div><p class="hint">scroll down</p></div></section>'}
+function introUpdate(){var el=$('#intro');if(!el)return;var r=el.getBoundingClientRect(),cl=function(x){return Math.max(0,Math.min(1,x))},t=cl(-r.top/(r.height-innerHeight));if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)t=1;el.style.setProperty('--a',cl(t/.35));el.style.setProperty('--s',cl((t-.35)/.3));el.style.setProperty('--b',cl((t-.68)/.25))}
+function renderHome(){
+  var go2=me()?'dash':'auth';
+  $('#app').innerHTML=introHtml()+'<span class="pill">QR stickers · no battery needed</span><h1>lose less.<br>scan <em>more.</em></h1><p class="mu" style="max-width:520px;font-size:18px">FindIT QR is a sticker-based tracker for your small everyday items. Put your own QR on a mini fan, phone or earbuds. If it goes missing, whoever scans it can share its location with you.</p><div class="row" style="margin-top:16px"><button class="pri" data-g="'+go2+'">get started →</button></div>'+
+  ''+statsHtml()+'<div class="marq"><span>FindIT QR &nbsp;/&nbsp; scan it, find it &nbsp;/&nbsp; one sticker, one QR &nbsp;/&nbsp; made for students &nbsp;/&nbsp; FindIT QR &nbsp;/&nbsp; scan it, find it &nbsp;/&nbsp; one sticker, one QR &nbsp;/&nbsp; made for students</span></div>'+
+  '<div class="steps"><div class="card"><div class="num">01</div><h2>buy a FindIT QR</h2><p class="mu">Buy a sticker from us. Scanning it opens this website and gives you access to your account.</p></div><div class="card"><div class="num">02</div><h2>design your QR</h2><p class="mu">Make an account and design your own custom QR for your gadget. Send it to us from the website.</p></div><div class="card"><div class="num">03</div><h2>we print it</h2><p class="mu">We print your design as a sticker right away. Stick it on your gadget and you’re set.</p></div><div class="card"><div class="num">04</div><h2>track anytime</h2><p class="mu">Open your account any time. If your item goes missing, whoever scans the QR shares its location, and you see it in your account.</p></div><div class="card"><div class="num">05</div><h2>add more</h2><p class="mu">Got another gadget? Request another QR from your account.</p></div></div>'+
+  ''+showcase()+'<h2 class="hd" style="font-size:clamp(34px,8vw,64px);margin-top:50px">When it goes missing</h2><div class="chips"><span class="chip on">instant alerts</span><span class="chip">anonymous chat</span><span class="chip">rewards</span><span class="chip">drop-off points</span><span class="chip">lost mode</span></div><p class="mu" style="max-width:480px;margin-bottom:30px">The finder scans, you get told, and you can talk without sharing your number.</p><div class="card"><h2>the problem</h2><p class="mu">Small everyday stuff gets lost the most, and GPS trackers are too bulky and pricey for them. QR stickers are cheap, battery-free, and work with any phone camera.</p></div>'+
+  '<div class="card"><h2>tech stack</h2><p class="mu">HTML/CSS/JS web app · qrcode-generator + custom SVG styling · Canvas image processing · Geolocation API · account storage in browser (production: server DB like Firebase or Supabase).</p></div>'+cta(go2);
+  $('#app').querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){go(b.dataset.g)}});
+}
+
+function renderAuth(){
+  $('#app').innerHTML='<h1 style="font-size:clamp(36px,7vw,60px)">join the <em>squad.</em></h1><div class="grid g2"><div class="card"><h2>create account</h2><label>Name</label><input id="rn"><label>Email</label><input id="re" type="email"><label>Password (8+)</label><input id="rp" type="password"><button class="pri" id="reg">create account</button><div class="msg" style="color:var(--bad)" id="m1"></div></div><div class="card"><h2>sign in</h2><label>Email</label><input id="le" type="email"><label>Password</label><input id="lp" type="password"><button class="pri" id="log">sign in</button><div class="msg" style="color:var(--bad)" id="m2"></div></div></div>';
+  $('#reg').onclick=function(){
+    var n=$('#rn').value.trim(),e=$('#re').value.trim().toLowerCase(),p=$('#rp').value;
+    if(!n||!/^\S+@\S+\.\S+$/.test(e)||p.length<8){$('#m1').textContent='Enter your name, a valid email and a password of 8+ characters.';return}
+    if(db.users[e]){$('#m1').textContent='That email already has an account.';return}
+    mk(p).then(function(r){db.users[e]={name:n.slice(0,40),pass:r.pass,salt:r.salt,items:[]};db.session=e;db.sessAt=Date.now();save();go('dash')});
+  };
+  $('#log').onclick=function(){
+    var e=$('#le').value.trim().toLowerCase(),u=db.users[e];
+    var w=lockMsg();if(w){$('#m2').textContent=w;return}
+    if(!u){$('#m2').textContent=failMsg();return}
+    var pw=$('#lp').value;chk(u,pw).then(function(good){if(!good){$('#m2').textContent=failMsg();return}fails.n=0;if(!u.salt)mk(pw).then(function(r){u.salt=r.salt;u.pass=r.pass;save()});db.session=e;db.sessAt=Date.now();save();go('dash')});
+  };
+}
+
+function renderDash(){
+  var u=me();if(!sel||!u.items.find(function(i){return i.id===sel}))sel=u.items[0]?u.items[0].id:null;
+  var list=u.items.map(function(i){var l=i.scans[0];return '<div class="item'+(i.id===sel?' on':'')+'" data-s="'+i.id+'"><div class="thumb" style="'+(okImg(i.img)?'background-image:url('+okImg(i.img)+')':'')+'">'+(okImg(i.img)?'':'<b style="font-size:18px">'+esc(TYPES[i.type].charAt(0))+'</b>')+'</div><div style="flex:1"><b>'+esc(i.name)+'</b><span class="mu" style="font-size:13px">'+i.id+(l?' · seen '+fmt(l.t):' · no scans yet')+'</span></div><span class="pill '+(i.lost?'lost':'ok')+'">'+(i.lost?'LOST':'safe')+'</span></div>'}).join('')||'<p class="mu">Nothing here yet. Activate your first sticker below.</p>';
+  var opts=Object.keys(TYPES).map(function(k){return '<option value="'+k+'">'+TYPES[k]+'</option>'}).join('');
+  var al=u.alert||{},nt=(u.notes||[]).slice(0,5);
+  var alertCard='<div class="card"><h2>alerts</h2><p class="mu">Get told the moment someone scans your QR. In this prototype, alerts show here. Real SMS, email and Telegram sending needs the live server.</p>'+(nt.map(function(n){return '<div class="scan"><b>'+fmt(n.t)+'</b><br>'+esc(n.text)+'</div>'}).join('')||'<p class="mu">No alerts yet.</p>')+'<label>Email</label><input id="ae" type="email" value="'+esc(al.email||'')+'"><label>Mobile (09XXXXXXXXX)</label><input id="at" inputmode="tel" maxlength="13" value="'+esc(al.tel||'')+'"><label>Telegram username</label><input id="ag" placeholder="@yourname" value="'+esc(al.tg||'')+'"><button id="ntf" style="margin-right:8px">turn on phone notifications</button><button class="pri" id="asv">save alert contacts</button><div class="msg" id="am"></div></div>';
+  var rq=(u.reqs||[]).filter(function(r){return r.status==='pending'});
+  var reqCard='<div class="card"><h2>need another QR?</h2><p class="mu">Got another gadget? Request a new QR here. The seller approves it once you’ve paid, then it shows up in your items for you to design.</p><label>Item name</label><input id="rname" maxlength="40" placeholder="e.g., Black earbuds"><label>Type</label><select id="rtype">'+opts+'</select><button class="pri" id="rbtn">request another QR</button><div class="msg" id="rmsg"></div>'+rq.map(function(r){return '<div class="scan">'+esc(r.name)+' <span class="pill">waiting for approval</span></div>'}).join('')+'</div>';
+  $('#app').innerHTML='<h1 style="font-size:clamp(34px,6vw,54px)">hey, <em>'+esc(u.name.split(' ')[0])+'</em></h1><div class="grid g2"><div><div class="card"><h2>my items ('+u.items.length+')</h2>'+list+'</div><div class="card"><h2>redeem a sticker</h2><label>Sticker code</label><div class="row" style="flex-wrap:nowrap"><input id="code" placeholder="FIT-AB12CD" value="'+esc(pending)+'"></div><label>Item name</label><input id="iname" maxlength="40" placeholder="e.g., Pink mini fan"><label>Type</label><select id="itype">'+opts+'</select><button class="pri" id="add">add to my account</button><div class="msg" style="color:var(--bad)" id="m3"></div><p class="note" style="margin-top:10px">Each sticker you buy unlocks exactly 1 QR. Redeem every code here. They all live in this one account.</p></div>'+alertCard+reqCard+'</div><div id="detail"></div></div>';
+  $('#app').querySelectorAll('[data-s]').forEach(function(d){d.onclick=function(){sel=d.dataset.s;renderDash()}});
+  
+  $('#add').onclick=function(){
+    var id=$('#code').value.trim().toUpperCase(),n=$('#iname').value.trim();
+    if(!/^FIT-[A-Z0-9]{6}$/.test(id)){$('#m3').textContent='Code format: FIT- plus 6 letters/numbers.';return}
+    if(!n){$('#m3').textContent='Give your item a name.';return}
+    var cd=db.codes[id];if(!cd){$('#m3').textContent='Code not valid. Check the code printed on your FindIT QR sticker.';return}if(cd.status==='active'||findItem(id)){$('#m3').textContent='That sticker is already activated.';return}
+    var nid=genItemId();u.items.push({id:nid,name:n,type:$('#itype').value,color:'#111111',bg:'#ffffff',style:'round',shape:'rr',plate:.92,img:'',lost:false,note:'',scans:[]});
+    cd.status='active';cd.owner=db.session;cd.item=nid;pending='';sel=nid;save();renderDash();
+  };
+  $('#ntf').onclick=function(){var m=$('#am');if(!window.Notification){m.style.color='var(--bad)';m.textContent='This device does not support notifications.';return}Notification.requestPermission().then(function(r){m.style.color=r==='granted'?'var(--ok)':'var(--bad)';m.textContent=r==='granted'?'Notifications are on while FindIT QR is open.':'Notifications were blocked.'})};
+  $('#asv').onclick=function(){var t=$('#at').value.trim(),m=$('#am');if(t&&!/^(09|\+639)\d{9}$/.test(t)){m.style.color='var(--bad)';m.textContent='Mobile number not accepted. Use 11 digits starting with 09.';return}u.alert={email:$('#ae').value.trim(),tel:t,tg:$('#ag').value.trim()};save();m.style.color='var(--ok)';m.textContent='Saved.'};
+  $('#rbtn').onclick=function(){var n=$('#rname').value.trim();if(!n){$('#rmsg').style.color='var(--bad)';$('#rmsg').textContent='Give the item a name.';return}u.reqs=u.reqs||[];u.reqs.push({id:Date.now(),name:n,type:$('#rtype').value,status:'pending',t:Date.now()});save();renderDash()};
+  renderDetail();
+}
+
+function fitImage(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){var im=new Image();im.onload=function(){
+    var S=480,cv=document.createElement('canvas');cv.width=cv.height=S;var x=cv.getContext('2d'),m=Math.min(im.width,im.height),sx=(im.width-m)/2,sy=(im.height-m)/2;
+    x.drawImage(im,sx,sy,m,m,0,0,S,S);cb(cv.toDataURL('image/jpeg',.8));
+  };im.onerror=function(){cb(null)};im.src=fr.result};
+  fr.onerror=function(){cb(null)};fr.readAsDataURL(file);
+}
+
+function renderDetail(){
+  var u=me(),it=u.items.find(function(i){return i.id===sel}),box=$('#detail');
+  if(it&&it.plate==null)it.plate=.92;
+  if(!it){box.innerHTML='<div class="card"><h2>your sticker</h2><p class="mu">Activate a sticker to design its QR and track it.</p></div>';return}
+  var ls=it.scans.find(function(s){return s.lat!=null});
+  var sw=PRESETS.map(function(p){return '<button data-c="'+p+'" style="background:'+p+';width:34px;height:34px;padding:0"></button>'}).join('');
+  var sc=it.scans.map(function(s){return '<div class="scan"><b>'+fmt(s.t)+'</b><br>'+(s.lat!=null?'Location: '+s.lat.toFixed(5)+', '+s.lng.toFixed(5)+(s.acc?' (±'+Math.round(s.acc)+' m)':'')+' · <a href="https://www.openstreetmap.org/?mlat='+s.lat+'&mlon='+s.lng+'#map=17/'+s.lat+'/'+s.lng+'" target="_blank" rel="noopener noreferrer">open map</a>':'Location not shared')+(s.msg?'<br>Message: '+esc(s.msg):'')+'</div>'}).join('')||'<p class="mu">No scans yet. When someone scans this sticker, their location shows up here.</p>';
+  box.innerHTML='<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">'+esc(it.name)+'</h2><span class="pill '+(it.lost?'lost':'ok')+'">'+(it.lost?'LOST MODE':'safe')+'</span></div><div class="note" style="margin-top:12px"><b>Where is it?</b><br>'+(it.drop?'Dropped off at '+esc(it.drop.name)+' on '+fmt(it.drop.t)+'. Go get it there.<br>':'')+(ls?'Last location: '+ls.lat.toFixed(5)+', '+ls.lng.toFixed(5)+' on '+fmt(ls.t)+'. <a href="https://www.openstreetmap.org/?mlat='+ls.lat+'&mlon='+ls.lng+'#map=17/'+ls.lat+'/'+ls.lng+'" target="_blank" rel="noopener noreferrer">open map</a>':'No location yet. As soon as someone scans this QR and shares their location, it shows up here.')+'</div><div class="qrbox" id="qr">'+qrSvg(qrUrl(it),it,true)+'</div>'+
+  '<label>Background pic (fave anime, idol, aesthetic…)</label><div class="row" style="margin:6px 0 14px"><button class="pri" id="up">upload pic</button>'+(it.img?'<button id="rm">remove pic</button>':'')+'<input type="file" id="file" accept="image/*" style="display:none"></div>'+
+  '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><label>QR color</label><input type="color" id="col" value="'+it.color+'"></div><div><label>Plate color</label><input type="color" id="bgc" value="'+it.bg+'"></div></div><div class="row" style="margin-bottom:12px">'+sw+'</div>'+
+  '<label>Plate see-through ('+Math.round((1-it.plate)*100)+'%) – more pic, harder to scan</label><input type="range" id="pl" min="0.75" max="1" step="0.01" value="'+it.plate+'">'+
+  '<div class="grid" style="grid-template-columns:1fr 1fr;gap:10px"><div><label>Dots</label><select id="sty"><option value="round">Rounded</option><option value="dots">Dots</option><option value="square">Classic</option></select></div><div><label>Sticker corners</label><select id="shp"><option value="rr">Rounded</option><option value="sq">Square</option></select></div></div>'+
+  '<label>Message for the finder</label><input id="note" maxlength="120" placeholder="e.g., Reward for whoever returns it!" value="'+esc(it.note)+'">'+'<label>Contact number (PH mobile)</label><input id="tel" inputmode="tel" maxlength="13" placeholder="09XXXXXXXXX" value="'+esc(it.tel||'')+'"><div class="msg" id="mt" style="margin-top:-8px"></div>'+'<label>Reward (shown to the finder while lost)</label><input id="rw" maxlength="80" placeholder="e.g., 50 pesos load or 10% off your next QR" value="'+esc(it.reward||'')+'">'+'<label>Describe your item (shown to the finder)</label><input id="ds" maxlength="140" placeholder="e.g., Pink mini fan with a sticker on the back" value="'+esc(it.desc||'')+'">'+'<label>Item photo (shown to the finder)</label><div class="row" style="margin:6px 0 14px"><button id="pup">upload item photo</button>'+(okImg(it.photo)?'<button id="prm">remove photo</button><img class="ph" style="max-width:90px;margin:0" alt="Your item" src="'+okImg(it.photo)+'">':'')+'<input type="file" id="pfile" accept="image/*" style="display:none"></div>'+'<label>Where did you lose it?</label><select id="la">'+AREAS.map(function(a){return '<option'+(it.area===a?' selected':'')+'>'+a+'</option>'}).join('')+'</select><label style="display:flex;gap:8px;align-items:center;margin-bottom:14px"><input type="checkbox" id="lb" style="width:auto;margin:0"'+(it.board?' checked':'')+'> Show on the campus lost board (no name or number)</label>'+
+  '<div class="row">'+(it.print==='sent'?'<span class="pill">sent, waiting for the seller</span><button id="cnl">cancel request</button>':it.print==='printing'?'<span class="pill">being printed now</span>':it.print==='printed'?'<span class="pill ok">printed, pick it up from the seller</span>':'<button class="pri" id="snd">send to seller for printing</button>')+'<button id="dls">download SVG</button><button id="lost" class="'+(it.lost?'':'bad')+'">'+(it.lost?'mark found':'mark lost')+'</button><button id="sim">simulate scan</button><button id="del" class="bad">remove</button></div><label style="display:block;margin-top:14px">Transfer to another account (email)</label><div class="row" style="flex-wrap:nowrap"><input id="tre" type="email" style="margin-bottom:0"><button id="trb">transfer</button></div><div class="msg" id="m4"></div></div><div class="card"><h2>location history</h2>'+sc+'</div><div class="card"><h2>chat with finder</h2><p class="note" style="margin-bottom:10px">Anonymous. Your number is never shown to the finder.</p><div id="chatO"></div></div>';
+  $('#sty').value=it.style;$('#shp').value=it.shape;
+  function redraw(){$('#qr').innerHTML=qrSvg(qrUrl(it),it,true);save()}
+  $('#up').onclick=function(){$('#file').click()};
+  $('#file').onchange=function(e){var f=e.target.files[0];if(!f)return;fitImage(f,function(d){if(!d){$('#m4').textContent='Could not read that image.';return}it.img=d;if(!save()){it.img='';$('#m4').textContent='Storage full. Try a smaller pic.';return}renderDash()})};
+  var rm=$('#rm');if(rm)rm.onclick=function(){it.img='';save();renderDash()};
+  $('#col').oninput=function(e){it.color=e.target.value;redraw()};
+  $('#bgc').oninput=function(e){it.bg=e.target.value;redraw()};
+  $('#pl').oninput=function(e){it.plate=+e.target.value;redraw()};
+  box.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){it.color=b.dataset.c;$('#col').value=it.color;redraw()}});
+  $('#sty').onchange=function(e){it.style=e.target.value;redraw()};
+  $('#shp').onchange=function(e){it.shape=e.target.value;redraw()};
+  $('#note').onchange=function(e){it.note=e.target.value;save()};
+  var tel=$('#tel'),mt=$('#mt'),TEL=/^(09|\+639)\d{9}$/;
+  $('#rw').onchange=function(e){it.reward=e.target.value;save()};
+  $('#ds').onchange=function(e){it.desc=e.target.value.slice(0,140);save()};
+  $('#la').onchange=function(e){it.area=e.target.value;save()};
+  $('#lb').onchange=function(e){it.board=e.target.checked;save()};
+  $('#pup').onclick=function(){$('#pfile').click()};
+  $('#pfile').onchange=function(e){var f=e.target.files[0];if(!f)return;fitImage(f,function(d){var m=$('#m4');if(!d){m.textContent='Could not read that image.';return}var old=it.photo;it.photo=d;if(!save()){it.photo=old;m.textContent='Storage full. Try a smaller pic.';return}renderDash()})};
+  var pr=$('#prm');if(pr)pr.onclick=function(){it.photo='';save();renderDash()};
+  function chk(){var v=tel.value.trim();if(v===''){mt.textContent='';return 1}if(TEL.test(v)){mt.style.color='var(--ok)';mt.textContent='Valid number';return 1}mt.style.color='var(--bad)';mt.textContent='Not accepted. Use 11 digits starting with 09 (example: 09123456789). No letters or symbols.';return 0}
+  tel.oninput=chk;
+  tel.onchange=function(){if(chk()){it.tel=tel.value.trim();save()}};
+  $('#lost').onclick=function(){it.lost=!it.lost;if(it.lost){it.lostAt=Date.now();(db.lostLog=db.lostLog||[]).push({area:it.area||'Other',t:Date.now()})}save();renderDash()};
+  $('#del').onclick=function(){if(confirm('Remove this item and its history?')){u.items=u.items.filter(function(i){return i!==it});save();renderDash()}};
+  $('#sim').onclick=function(){location.hash='found-'+it.id};
+  $('#trb').onclick=function(){var e2=$('#tre').value.trim().toLowerCase(),m=$('#m4');if(!db.users[e2]||e2===db.session){m.style.color='var(--bad)';m.textContent=!db.users[e2]?'No FindIT QR account with that email.':'That is your own account.';return}if(!confirm('Transfer this item? You will lose access to it.'))return;u.items=u.items.filter(function(i){return i!==it});['tel','note','reward','desc','photo'].forEach(function(k){it[k]=''});it.scans=[];it.chat=[];it.lost=false;it.board=false;it.print='';it.snap=null;db.users[e2].items.push(it);note(it,'You received '+it.name+' from '+u.name+'.');save();renderDash()};
+  renderChat($('#chatO'),it,'owner');var sn=$('#snd');if(sn)sn.onclick=function(){it.snap={name:it.name,color:it.color,bg:it.bg,style:it.style,shape:it.shape,plate:it.plate,img:it.img};it.print='sent';it.sentAt=Date.now();save();renderDash()};
+  var cn=$('#cnl');if(cn)cn.onclick=function(){it.print='';save();renderDash()};
+  $('#dls').onclick=function(){saveFile('FindIT-'+it.id+'.svg',qrSvg(qrUrl(it),it,true),$('#m4'))};
+}
+
+function genCode(){var c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s;do{s='FIT-';for(var i=0;i<6;i++)s+=c[crypto.getRandomValues(new Uint32Array(1))[0]%c.length]}while(db.codes[s]);return s}
+function saveFile(name,data,m){if(!dl){try{var ty=/\.svg$/.test(name)?'image/svg+xml':/\.png$/.test(name)?'image/png':'text/csv',bl=data instanceof Blob?data:new Blob([data],{type:ty}),an=document.createElement('a');an.href=URL.createObjectURL(bl);an.download=name;document.body.appendChild(an);an.click();setTimeout(function(){URL.revokeObjectURL(an.href);an.remove()},800)}catch(e){m.textContent='Could not save the file.'}return}dl.save({filename:name,data:data}).catch(function(e){if(e&&e.code!=='declined')m.textContent='Could not save the file.'})}
+function renderSeller(){
+  var A=$('#app'),H='<h1 style="font-size:clamp(34px,6vw,54px)">seller <em>portal</em></h1>';
+  if(!sellerOK){
+    var first=!db.seller;
+    A.innerHTML=H+'<div class="card" style="max-width:460px"><h2>'+(first?'Set a seller password':'Seller login')+'</h2><p class="mu">'+(first?'First time here. Choose a password to protect your sticker inventory.':'Only the FindIT QR seller can open this page.')+'</p><input id="sp1" type="password" placeholder="Password (8+ characters)"><button class="pri" id="spgo">'+(first?'save password':'log in')+'</button><div class="msg" id="sm" style="color:var(--bad)"></div></div>';
+    $('#spgo').onclick=function(){var p=$('#sp1').value;if(p.length<8){$('#sm').textContent='Use 8+ characters.';return}var w=lockMsg();if(w){$('#sm').textContent=w;return}
+    if(first){mk(p).then(function(r){db.seller={salt:r.salt,pass:r.pass};sellerOK=true;save();renderSeller()})}else{chk(typeof db.seller==='string'?{pass:db.seller}:db.seller,p).then(function(good){if(good){fails.n=0;sellerOK=true;if(typeof db.seller==='string')mk(p).then(function(r){db.seller={salt:r.salt,pass:r.pass};save()});renderSeller()}else $('#sm').textContent=failMsg().replace('email or ','')})}};
+    return;
+  }
+  var ks=Object.keys(db.codes).sort(function(a,b){return db.codes[b].t-db.codes[a].t}),cnt={unsold:0,sold:0,active:0};
+  ks.forEach(function(k){cnt[db.codes[k].status]++});
+  var ph='<div class="card"><h2>campus drop-off points</h2>'+(db.points||[]).map(function(p,i){return '<div class="scan row" style="justify-content:space-between">'+esc(p)+'<button class="bad" data-d="'+i+'">remove</button></div>'}).join('')+'<div class="row" style="flex-wrap:nowrap;margin-top:8px"><input id="pn" placeholder="e.g., Guard house" style="margin-bottom:0"><button class="pri" id="pa">add</button></div></div>';
+  var reqs=[];Object.keys(db.users).forEach(function(e){(db.users[e].reqs||[]).forEach(function(r){if(r.status==='pending')reqs.push({e:e,r:r})})});
+  var rh='<div class="card"><h2>QR requests ('+reqs.length+')</h2>'+(reqs.map(function(x){return '<div class="scan row" style="justify-content:space-between"><span><b>'+esc(db.users[x.e].name)+'</b><br><span class="mu">'+esc(x.r.name)+' · '+TYPES[x.r.type]+'</span></span><button class="pri" data-q="'+x.r.id+'" data-e="'+esc(x.e)+'">approve (paid)</button></div>'}).join('')||'<p class="mu">No requests.</p>')+'</div>';
+  var jobs=[];Object.keys(db.users).forEach(function(e){db.users[e].items.forEach(function(i){if((i.print==='sent'||i.print==='printing')&&i.snap)jobs.push({o:db.users[e],i:i})})});jobs.sort(function(a,b){return a.i.sentAt-b.i.sentAt});
+  var qh='<div class="card"><h2>print queue ('+jobs.length+')</h2>'+(jobs.map(function(j){var sp=Object.assign({id:j.i.id},j.i.snap);return '<div class="scan"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><div class="qrbox" style="width:110px;flex:none;margin:0">'+qrSvg(qrUrl(sp),sp,true)+'</div><div><b>'+esc(j.o.name)+'</b><br><span class="mu">'+esc(j.i.name)+' · '+j.i.id+'</span><br><span class="mu">sent '+fmt(j.i.sentAt)+'</span><div class="row" style="margin-top:8px"><button data-p="png" data-j="'+j.i.id+'">PNG</button><button data-p="svg" data-j="'+j.i.id+'">SVG</button>'+(j.i.print==='sent'?'<button data-p="start" data-j="'+j.i.id+'">start printing</button>':'')+'<button class="pri" data-p="done" data-j="'+j.i.id+'">ready for pick-up</button></div></div></div></div>'}).join('')||'<p class="mu">No print requests yet.</p>')+'</div>';
+  var rows=ks.slice(0,60).map(function(k){var d=db.codes[k];return '<div class="scan row" style="justify-content:space-between"><b>'+k+'</b><span class="pill '+(d.status==='active'?'ok':'')+'">'+d.status+'</span><span class="row">'+(d.status==='active'?'':'<button data-a="sold" data-k="'+k+'">'+(d.status==='sold'?'undo sold':'mark sold')+'</button>')+'<button data-a="svg" data-k="'+k+'">QR file</button></span></div>'}).join('')||'<p class="mu">No codes yet. Generate your first batch above.</p>';
+  A.innerHTML=H+'<div class="grid g3"><div class="card"><div class="num">'+cnt.unsold+'</div><p class="mu">unsold</p></div><div class="card"><div class="num">'+cnt.sold+'</div><p class="mu">sold, not yet activated</p></div><div class="card"><div class="num">'+cnt.active+'</div><p class="mu">activated by customers</p></div></div><div class="card"><h2>generate stickers</h2><div class="row" style="flex-wrap:nowrap"><input id="qty" type="number" min="1" max="200" value="10"><input id="bl" placeholder="Batch label (optional)"></div><div class="row"><button class="pri" id="gen">generate codes</button><button id="csv">download all (CSV)</button></div><div class="msg" id="sm" style="color:var(--bad)"></div><p class="note">Print each QR sticker. It opens the site and carries one code. Each code unlocks exactly 1 QR for the customer.</p></div>'+rh+ph+qh+'<div class="card"><h2>where items go missing</h2>'+hotspot()+'</div><div class="card"><h2>inventory</h2>'+rows+'</div>';
+  $('#gen').onclick=function(){var n=Math.max(1,Math.min(200,parseInt($('#qty').value,10)||0)),b=$('#bl').value.trim()||'Batch';for(var i=0;i<n;i++)db.codes[genCode()]={status:'unsold',batch:b,t:Date.now()-i};save();renderSeller()};
+  $('#csv').onclick=function(){var s='code,status,batch,qr_link\n';ks.forEach(function(k){s+=k+','+db.codes[k].status+',"'+(db.codes[k].batch||'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'",'+redeemUrl(k)+'\n'});saveFile('FindITQR-codes.csv',s,$('#sm'))};
+  $('#pa').onclick=function(){var v=$('#pn').value.trim();if(!v)return;db.points=db.points||[];db.points.push(v);save();renderSeller()};
+  A.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){db.points.splice(+b.dataset.d,1);save();renderSeller()}});
+  A.querySelectorAll('[data-q]').forEach(function(b){b.onclick=function(){var u2=db.users[b.dataset.e],r=(u2.reqs||[]).find(function(z){return String(z.id)===b.dataset.q});if(!r)return;var code=genCode();db.codes[code]={status:'active',batch:'Added in account',t:Date.now(),owner:b.dataset.e};var nid=genItemId();db.codes[code].item=nid;u2.items.push({id:nid,name:r.name,type:r.type,color:'#111111',bg:'#ffffff',style:'round',shape:'rr',plate:.92,img:'',lost:false,note:'',scans:[]});r.status='approved';save();renderSeller()}});
+  A.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var j=jobs.find(function(x){return x.i.id===b.dataset.j});if(!j)return;var sp=Object.assign({id:j.i.id},j.i.snap),svg=qrSvg(qrUrl(sp),sp,true),nm='FindITQR-'+j.i.id;if(b.dataset.p==='start'){j.i.print='printing';note(j.i,'Your QR for '+j.i.name+' is being printed.');save();renderSeller()}else if(b.dataset.p==='done'){j.i.print='printed';note(j.i,'Your QR for '+j.i.name+' is ready for pick-up.');save();renderSeller()}else if(b.dataset.p==='svg')saveFile(nm+'.svg',svg,$('#sm'));else svgToPng(svg,function(bl){saveFile(nm+'.png',bl,$('#sm'))})}});
+  A.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){var k=b.dataset.k,d=db.codes[k];if(b.dataset.a==='sold'){d.status=d.status==='sold'?'unsold':'sold';save();renderSeller()}else saveFile('FindITQR-'+k+'.svg',qrSvg(redeemUrl(k),{name:k,cap:'scan to activate',color:'#111827',bg:'#ffffff',style:'round',shape:'rr',plate:1,img:''},true),$('#sm'))}});
+}
+function svgToPng(svg,cb){var m=svg.match(/viewBox="0 0 (\d+) (\d+)"/);if(!m){cb(null);return}var w=1000,h=Math.round(w*m[2]/m[1]),im=new Image();im.onload=function(){var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);c.toBlob(cb,'image/png')};im.onerror=function(){cb(null)};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('<svg ','<svg width="'+w+'" height="'+h+'" '))}
+function ownerOf(it){for(var e in db.users)if(db.users[e].items.indexOf(it)>-1)return db.users[e]}
+function note(it,t){var o=ownerOf(it);if(o){o.notes=o.notes||[];o.notes.unshift({t:Date.now(),text:t,id:it.id});o.notes.length=Math.min(o.notes.length,30);try{if(window.Notification&&Notification.permission==='granted'&&me()===o)new Notification('FindIT QR',{body:t})}catch(e){}}}
+function addScan(it,s){it.scans.unshift(s);note(it,'Someone scanned '+it.name+(s.lat!=null?' and shared a location.':'.')+(s.msg?' Message: '+s.msg:''));save()}
+function renderChat(el,it,who){
+  it.chat=it.chat||[];
+  el.innerHTML='<div style="max-height:220px;overflow:auto;margin-bottom:8px">'+(it.chat.map(function(m){var me=m.from===who;return '<div style="text-align:'+(me?'right':'left')+';margin:4px 0"><span class="pill" style="'+(me?'background:var(--hi);color:#14141a;border-color:var(--hi)':'')+'">'+esc(m.text)+'</span></div>'}).join('')||'<p class="mu">No messages yet.</p>')+'</div><div class="row" style="flex-wrap:nowrap"><input id="cm" maxlength="200" placeholder="Type a message" style="margin-bottom:0"><button class="pri" id="cs">send</button></div>';
+  el.querySelector('#cs').onclick=function(){var v=el.querySelector('#cm').value.trim();if(!v)return;it.chat.push({from:who,t:Date.now(),text:v});if(who==='finder')note(it,'New message from the finder of '+it.name+'.');save();renderChat(el,it,who)};
+}
+function genItemId(){var s;do{s=genCode()}while(findItem(s));return s}
+function renderRedeem(code){
+  var d=db.codes[code],A=$('#app'),ok=d&&d.status!=='active';
+  if(me()&&ok){pending=code;location.hash='';go('dash');return}
+  var t=!d?'Code not valid':ok?'Welcome to FindIT QR':'Sticker already used';
+  var p=!d?'This sticker code is not registered. Check your sticker or contact the seller.':ok?'Your sticker code is '+esc(code)+'. Sign in or create an account to design your own QR. This sticker unlocks exactly 1 QR.':'This sticker was already redeemed. Each sticker unlocks only 1 QR.';
+  A.innerHTML='<div class="card" style="max-width:520px;margin:0 auto"><h1 style="font-size:clamp(32px,7vw,48px)">'+t+'</h1><p class="mu">'+p+'</p><div class="row"><button class="pri" id="rg">'+(ok?'sign in / create account':'go home')+'</button></div></div>';
+  $('#rg').onclick=function(){if(ok)pending=code;location.hash='';go(ok?'auth':'home')};
+}
+function renderFinder(id){
+  var it=findItem(id),back='<button id="bk">'+(me()?'back to my items':'home')+'</button>';
+  if(!it){$('#app').innerHTML='<div class="card"><h2>'+(db.codes[id]?'Sticker not activated yet':'Sticker not recognised')+'</h2><p class="mu">'+(db.codes[id]?'If this is your FindIT QR sticker, sign in and activate code '+esc(id)+' to start tracking.':'Code '+esc(id)+' is not registered in this browser. With a shared server, any phone could look it up.')+'</p>'+back+'</div>';}
+  else{
+    $('#app').innerHTML='<div class="card" style="max-width:520px;margin:0 auto"><span class="pill lost">'+(it.lost?'reported lost':'registered item')+'</span><h1 style="font-size:clamp(32px,7vw,48px)">you found <em>'+esc(it.name)+'</em></h1><p class="mu">You’re a legend. Share your location so the owner can get it back.</p>'+(okImg(it.photo)?'<img class="ph" alt="Photo of the item" src="'+okImg(it.photo)+'">':'')+(it.desc?'<p class="note">'+esc(it.desc)+'</p>':'')+(it.reward&&it.lost?'<p class="note"><b>Reward:</b> '+esc(it.reward)+'</p>':'')+(it.note?'<p class="note">Owner’s note: '+esc(it.note)+'</p>':'')+(it.tel&&/^(09|\+639)\d{9}$/.test(it.tel)?'<p class="note">Contact the owner: <a href="tel:'+esc(it.tel)+'">'+esc(it.tel)+'</a></p>':'')+'<label style="display:block;margin-top:12px">Message (optional)</label><input id="fm" maxlength="120" placeholder="e.g., Left it at the guard house"><div class="row"><button class="pri" id="share">share my location</button><button id="skip">send without location</button>'+back+'</div><div class="msg" id="fs"></div>'+(db.points&&db.points.length?'<label style="display:block;margin-top:12px">Or drop it off at</label><select id="dp">'+db.points.map(function(p){return '<option>'+esc(p)+'</option>'}).join('')+'</select><button id="dpb">I left it here</button>':'')+'<div id="chat" style="margin-top:14px"></div></div>';
+    $('#share').onclick=function(){
+      var s=$('#fs');s.textContent='Getting location…';
+      if(!navigator.geolocation){s.textContent='Location is not supported on this device.';return}
+      navigator.geolocation.getCurrentPosition(function(p){addScan(it,{t:Date.now(),lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,msg:$('#fm').value.trim()});save();s.innerHTML='<b style="color:var(--ok)">Sent to the owner. Thank you!</b>'},function(){s.textContent='Location was denied or unavailable. You can still send a message.'},{enableHighAccuracy:true,timeout:12000});
+    };
+    renderChat($('#chat'),it,'finder');var dpb=$('#dpb');if(dpb)dpb.onclick=function(){var nm=$('#dp').value;it.drop={name:nm,t:Date.now()};addScan(it,{t:Date.now(),lat:null,lng:null,msg:'Dropped off at '+nm});$('#fs').innerHTML='<b style="color:var(--ok)">Thank you! The owner has been told it is at '+esc(nm)+'.</b>'};
+    $('#skip').onclick=function(){addScan(it,{t:Date.now(),lat:null,lng:null,msg:$('#fm').value.trim()});save();$('#fs').innerHTML='<b style="color:var(--ok)">Message sent.</b>'};
+  }
+  $('#bk').onclick=function(){location.hash='';go(me()?'dash':'home')};
+}
+render();
+})();
+</script>
+</body>
+</html>
